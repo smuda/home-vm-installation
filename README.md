@@ -13,7 +13,13 @@ Makefile and tests.
 ## Shared prerequisites
 
 - Apple Silicon Mac with VMware Fusion in `/Applications`.
-- Packer 1.16 or newer (`brew install hashicorp/tap/packer`).
+- Packer 1.16 or newer, installed from HashiCorp's Homebrew tap:
+
+```sh
+brew tap hashicorp/tap
+brew install hashicorp/tap/packer
+```
+
 - `openssl`, `ssh-keygen`, `shellcheck`, `jq`.
 - Optional: the 1Password CLI (`op`) to supply passwords.
 
