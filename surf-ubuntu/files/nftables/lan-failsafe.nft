@@ -1,0 +1,15 @@
+# Fail-closed fallback, loaded by surf-lan-failsafe.service only when
+# surf-lan-block.service fails: loopback is the only egress, so the VM
+# has no network. Removed again when surf-lan-block starts successfully.
+#
+# The first two lines make loading idempotent (create-if-missing, then
+# delete).
+table inet surf_lan_failsafe
+delete table inet surf_lan_failsafe
+
+table inet surf_lan_failsafe {
+  chain output {
+    type filter hook output priority -100; policy drop;
+    oif "lo" accept
+  }
+}

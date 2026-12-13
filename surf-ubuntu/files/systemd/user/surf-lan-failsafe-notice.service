@@ -1,0 +1,29 @@
+[Unit]
+Description=Tell the surf user that the network is blocked
+
+[Service]
+# Stays active while the marker exists, so the path unit does not
+# re-trigger it in a loop; it ends when the marker goes, which re-arms
+# the path unit for the next failure. The marker is re-read every 5 s: a
+# change between `blocked` and `failsafe-failed` (for example a failsafe
+# reload that failed) shows a new notice that replaces the earlier one
+# (notify-send -p prints the id, -r reuses it). A failed notify-send is
+# retried on the next pass, since the notification daemon (gnome-shell)
+# may not be up yet at login. The first sleep lets the failsafe finish
+# writing the marker. $$ is systemd's escape for a literal $.
+ExecStart=/bin/sh -c 'sleep 2; \
+  m=/run/surf/lan-failsafe; last=; id=; \
+  while [ -e "$$m" ]; do \
+    st=$$(cat "$$m" 2>/dev/null); \
+    if [ -n "$$st" ] && [ "$$st" != "$$last" ]; then \
+      if [ "$$st" = blocked ]; then \
+        s="Network blocked"; b="The LAN firewall failed to load, so all network traffic is blocked. Log in as the maintenance user and run: systemctl status surf-lan-block surf-lan-failsafe"; \
+      else \
+        s="LAN firewall failed"; b="The LAN firewall failed to load. Network traffic should be blocked; if the failsafe also failed, it may not be. Log in as the maintenance user and run: systemctl status surf-lan-block surf-lan-failsafe"; \
+      fi; \
+      set -- -p --urgency=critical; \
+      [ -z "$$id" ] || set -- "$$@" -r "$$id"; \
+      if n=$$(/usr/bin/notify-send "$$@" "$$s" "$$b"); then last=$$st; id=$$n; fi; \
+    fi; \
+    sleep 5; \
+  done'

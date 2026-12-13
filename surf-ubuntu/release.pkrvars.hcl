@@ -1,0 +1,3 @@
+ubuntu_version = "26.04.1"
+iso_url        = "https://cdimage.ubuntu.com/releases/26.04/release/ubuntu-26.04.1-live-server-arm64.iso"
+iso_checksum   = "sha256:af78753c94b924c85c4964c670692a853f7c80299a4064e317edad95462e3168"

@@ -1,0 +1,17 @@
+# Inbound default-deny, always on and independent of the LAN-block
+# switch.
+table inet surf_inbound {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    iif "lo" accept
+    ct state established,related accept
+    ct state invalid drop
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert, mld-listener-query } accept
+    # DHCP client replies
+    udp sport 67 udp dport 68 accept
+    # DHCPv6 client replies
+    udp sport 547 udp dport 546 accept
+    # provision.sh: SSH from the Mac on test builds, else removed.
+    # @TEST_SSH_RULE@
+  }
+}

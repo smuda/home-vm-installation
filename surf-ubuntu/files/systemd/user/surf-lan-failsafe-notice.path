@@ -1,0 +1,8 @@
+[Unit]
+Description=Watch for the surf LAN failsafe marker
+
+[Path]
+PathExists=/run/surf/lan-failsafe
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,31 @@
+# Blocks egress to local and link-scoped networks. Everything else,
+# including the internet, passes (policy accept).
+#
+# The first two lines make loading idempotent (create-if-missing, then
+# delete) so the file can be re-applied by surf-lan-block.service on
+# start and reload, and after nftables.service flushes the ruleset.
+table inet surf_lan_block
+delete table inet surf_lan_block
+
+table inet surf_lan_block {
+  chain output {
+    type filter hook output priority 0; policy accept;
+    ct state established,related accept
+    oif "lo" accept
+    # DNS only from the local stub resolver (the browser reaches it on
+    # 127.0.0.53 via lo). DHCP only from root (NetworkManager). Both are
+    # accepted before the drops so they work wherever the server lives.
+    # @SYSTEMD_RESOLVE_UID@ is the numeric uid of systemd-resolve:
+    # provision.sh and `make lint` substitute it, so loading never
+    # depends on a user lookup.
+    meta skuid @SYSTEMD_RESOLVE_UID@ udp dport 53 accept
+    meta skuid @SYSTEMD_RESOLVE_UID@ tcp dport 53 accept
+    meta skuid 0 udp dport 67 accept
+    ip6 daddr ff02::1:2 meta skuid 0 udp sport 546 udp dport 547 accept
+    icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-solicit } accept
+    # MLD: listener query, report, done, and v2 report
+    icmpv6 type { mld-listener-query, mld-listener-report, mld-listener-done, mld2-listener-report } accept
+    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, 100.64.0.0/10, 224.0.0.0/4, 240.0.0.0/4, 255.255.255.255 } drop
+    ip6 daddr { fc00::/7, fe80::/10, ff00::/8 } drop
+  }
+}
