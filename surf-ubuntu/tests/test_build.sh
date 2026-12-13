@@ -126,7 +126,8 @@ if needs_fusion "build: test build"; then
     tkey="$test_target/test-ssh-key"
     assert_eq "build: test build keeps the key in the VM bundle" "yes" \
         "$([[ -f "$tkey" ]] && echo yes || echo no)"
-    mode=$(stat -f %Lp "$tkey" 2>/dev/null || stat -c %a "$tkey" 2>/dev/null)
+    # GNU first: GNU stat -f means filesystem status.
+    mode=$(stat -c %a "$tkey" 2>/dev/null || stat -f %Lp "$tkey" 2>/dev/null)
     assert_eq "build: test key is mode 600" "600" "$mode"
     pub=$(sed -n 's/^ENV_SSH_PUB: //p' "$log" | tail -n 1 | awk '{ print $1, $2 }')
     kept=$(ssh-keygen -y -f "$tkey" 2>/dev/null | awk '{ print $1, $2 }')
