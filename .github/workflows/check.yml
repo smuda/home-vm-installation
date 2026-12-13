@@ -37,4 +37,14 @@ jobs:
           tar -xJf "$tarball" -C "$RUNNER_TEMP"
           sudo install -m 0755 "$RUNNER_TEMP/shellcheck-$SC_VERSION/shellcheck" /usr/local/bin/shellcheck
           test "$(shellcheck --version | sed -n 's/^version: //p')" = "${SC_VERSION#v}"
+      # Plugin lookups query the GitHub API, which rate-limits the
+      # shared runner IPs; Packer recommends a token in CI
+      # (developer.hashicorp.com/packer/docs/plugins/install). Only this
+      # step gets it as PACKER_GITHUB_API_TOKEN; lint's own init then
+      # finds the plugin installed. The read-only token is no secret
+      # from PR code.
+      - name: Install Packer plugins
+        env:
+          PACKER_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: make init
       - run: make lint test

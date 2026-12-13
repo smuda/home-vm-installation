@@ -5,11 +5,13 @@ VALIDATE_ENV := \
 	PKR_VAR_surf_password_hash='$$6$$dummysalt$$aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' \
 	PKR_VAR_output_directory=/tmp/surf-validate
 
-.PHONY: lint test build
+.PHONY: init lint test build
 
-lint:
-	packer fmt -check -recursive .
+init:
 	packer init .
+
+lint: init
+	packer fmt -check -recursive .
 	@d=$$(mktemp -d "$${TMPDIR:-/tmp}/surf-lint.XXXXXX") && \
 		trap 'rm -r "$$d"' EXIT && \
 		ssh-keygen -q -t ed25519 -N '' -f "$$d/id" && \
