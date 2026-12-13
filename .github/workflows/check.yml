@@ -21,4 +21,20 @@ jobs:
       - uses: hashicorp/setup-packer@ce93c3c08a6c2ff2275bf4b54ff0d9a75f6c9789
         with:
           version: "1.16.3"
+      # The runner's shellcheck is older than the one used locally and
+      # reports differently. Official release binary, as in the
+      # shellcheck README ("Installing a pre-compiled binary"), pinned
+      # by the sha256 GitHub lists for the asset.
+      - name: Install shellcheck
+        env:
+          SC_VERSION: v0.12.0
+          SC_SHA256: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
+        run: |
+          tarball="$RUNNER_TEMP/shellcheck.tar.xz"
+          curl -fsSL -o "$tarball" \
+            "https://github.com/koalaman/shellcheck/releases/download/$SC_VERSION/shellcheck-$SC_VERSION.linux.x86_64.tar.xz"
+          echo "$SC_SHA256  $tarball" | sha256sum -c -
+          tar -xJf "$tarball" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/shellcheck-$SC_VERSION/shellcheck" /usr/local/bin/shellcheck
+          test "$(shellcheck --version | sed -n 's/^version: //p')" = "${SC_VERSION#v}"
       - run: make lint test
