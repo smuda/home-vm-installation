@@ -22,7 +22,11 @@ See each VM's README for build instructions.
 ## How CI works
 
 `.github/workflows/check.yml` runs one read-only job on pull requests
-and on pushes to `main`. It installs Packer and runs `make lint test`.
+and on pushes to `main`. It installs Packer and shellcheck, runs
+`make init` to install the Packer plugins, then `make lint test`. Only
+the `make init` step gets the job's read-only `GITHUB_TOKEN` as
+`PACKER_GITHUB_API_TOKEN`, so plugin lookups use the higher
+authenticated GitHub API limit. The token is no secret from PR code.
 The root Makefile loops over every directory containing `*.pkr.hcl`
 and runs the same target there with `make -C <dir>`. CI never builds
 a VM: Fusion is not available on the runner.
