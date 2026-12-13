@@ -1,0 +1,22 @@
+[Unit]
+Description=Cut all network traffic because the surf LAN block failed to load
+# Depends on nothing but nft, coreutils and sh, so it cannot fail for
+# the same reason as surf-lan-block.service. After=nftables.service
+# keeps the stock `flush ruleset` from removing the table it loads.
+DefaultDependencies=no
+After=nftables.service
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+# The marker and the log lines come first, so the notice still appears
+# if nft itself is broken. The marker holds the state the notice
+# reports: failsafe-failed until the failsafe table has loaded, then
+# blocked.
+ExecStart=/usr/bin/install -d -m 0755 /run/surf
+ExecStart=/bin/sh -c 'echo failsafe-failed >/run/surf/lan-failsafe'
+ExecStart=/bin/sh -c 'echo "surf-lan-block failed to load. Loading the failsafe that blocks all network traffic. Log in as the maintenance user and run: systemctl status surf-lan-block surf-lan-failsafe"'
+ExecStart=-/bin/sh -c 'echo "<2>surf-lan-failsafe: surf-lan-block failed to load, loading the failsafe that blocks all network traffic (see: systemctl status surf-lan-block surf-lan-failsafe)" >/dev/kmsg'
+ExecStart=/usr/sbin/nft -f /etc/surf/lan-failsafe.nft
+ExecStart=/bin/sh -c 'echo blocked >/run/surf/lan-failsafe'

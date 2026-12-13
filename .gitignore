@@ -1,0 +1,6 @@
+op.env
+packer_cache/
+build-reports/
+*.iso
+# Test builds keep an unprotected SSH key inside the VM bundle.
+*.vmwarevm/

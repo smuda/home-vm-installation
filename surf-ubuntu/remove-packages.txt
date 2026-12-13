@@ -1,0 +1,77 @@
+# One entry per line. Blank lines and lines starting with # are ignored.
+# "snap:<name>" removes a snap; anything else is a dpkg glob matched
+# against installed packages. Missing entries are skipped.
+#
+# provision.sh refuses to run if a glob matches a hard Depends of
+# ubuntu-desktop-minimal (see docs/design.md).
+#
+# Snap removals get no dry run. Never list a base or content snap
+# (core*, gnome-*, gtk-common-themes, snapd): Chromium needs them.
+firefox
+snap:firefox
+libreoffice*
+
+# Printing is off for this VM. 26.04 ships CUPS as a snap as well.
+# Drivers are listed one by one: printer-driver-pnm2ppa is a hard
+# Depends and must stay, so a printer-driver-* glob would stop the
+# build.
+cups
+cups-browsed
+snap:cups
+cups-bsd
+cups-client
+cups-filters
+bluez-cups
+hplip
+printer-driver-brlaser
+printer-driver-c2esp
+printer-driver-foo2zjs
+printer-driver-m2300w
+printer-driver-min12xxw
+printer-driver-ptouch
+printer-driver-pxljr
+printer-driver-sag-gdi
+printer-driver-splix
+
+# Listen on or probe the LAN.
+avahi-daemon
+gnome-remote-desktop
+wsdd
+libnss-mdns
+
+# Bluetooth is off for this VM. libspa-0.2-bluetooth stays: on 26.04
+# gnome-settings-daemon needs it (or pulseaudio-module-bluetooth) and
+# pipewire-audio needs it outright, so removing it takes the desktop.
+bluez
+gnome-bluetooth-sendto
+
+# Telemetry and crash reporting.
+whoopsie
+apport-gtk
+ubuntu-report
+ubuntu-insights
+kdump-tools
+
+# Hardware a VM does not have.
+fwupd
+fwupd-signed
+pcmciautils
+laptop-detect
+libpam-fprintd
+gamemode
+
+# Enterprise login and VPN plugins.
+libpam-sss
+network-manager-pptp-gnome
+network-manager-openvpn-gnome
+
+# Accessibility.
+orca
+brltty
+speech-dispatcher
+
+# Profiler and first-login wizard. cloud-init stays (disabled after
+# install): it is a hard Depends of ubuntu-server-minimal, whose
+# removal would hand systemd-resolved and others to autoremove.
+sysprof
+gnome-initial-setup
